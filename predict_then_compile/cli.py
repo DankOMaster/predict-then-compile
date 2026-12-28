@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import __version__, load_bundled_policy
+from . import _BUNDLED_POLICIES, __version__, load_bundled_policy
 from .policy_compiler import PolicyCompiler
 from .policy_loading import load_policy_text
 
@@ -26,13 +26,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument(
+        "--list-policies", action="store_true",
+        help="List bundled policy names in alphabetical order and exit. Use this option alone.",
+    )
+    parser.add_argument(
         "--severity", type=int,
-        help="Risk severity, 1 (minimal) to 5 (critical); required unless --records.",
+        help="Risk severity, 1 (minimal) to 5 (critical); required for a single record.",
     )
     parser.add_argument(
         "--domains",
         nargs="+",
-        help="One or more harm domains, e.g. 'Privacy / Confidentiality'; required unless --records.",
+        help="One or more harm domains, e.g. 'Privacy / Confidentiality'; required for a single record.",
     )
     parser.add_argument("--drivers", nargs="*", help="Zero or more risk drivers.")
     parser.add_argument(
@@ -62,7 +66,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Compile a JSON list of risk records from PATH or '-' for stdin. Output is always a JSON list.",
     )
     parser.add_argument("--json", action="store_true", help="Print the result as JSON.")
+    if argv is None:
+        argv = sys.argv[1:]
     args = parser.parse_args(argv)
+    if args.list_policies:
+        if len(argv) != 1:
+            parser.error("--list-policies must be used on its own")
+        print(*sorted(_BUNDLED_POLICIES), sep="\n")
+        parser.exit()
     if args.records is not None:
         conflicting = [
             flag for flag, value in (

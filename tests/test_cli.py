@@ -4,7 +4,7 @@ from __future__ import annotations
 import io
 import json
 
-from predict_then_compile import __version__
+from predict_then_compile import _BUNDLED_POLICIES, __version__
 
 import pytest
 
@@ -104,6 +104,29 @@ def test_version_flag_prints_version_and_exits_0(capsys):
         cli_main(["--version"])
     assert excinfo.value.code == 0
     assert __version__ in capsys.readouterr().out
+
+
+def test_list_policies_prints_sorted_names_without_a_record(capsys, monkeypatch, tmp_path):
+    monkeypatch.setitem(_BUNDLED_POLICIES, "another-policy", tmp_path / "not-loaded.yaml")
+    with pytest.raises(SystemExit) as excinfo:
+        cli_main(["--list-policies"])
+    assert excinfo.value.code == 0
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == sorted(_BUNDLED_POLICIES)
+    assert captured.err == ""
+
+
+@pytest.mark.parametrize("args", [
+    ["--list-policies", *RECORD],
+    ["--records", "records.json", "--list-policies"],
+])
+def test_list_policies_cannot_silently_skip_compilation(capsys, args):
+    with pytest.raises(SystemExit) as excinfo:
+        cli_main(args)
+    assert excinfo.value.code == 2
+    captured = capsys.readouterr()
+    assert "--list-policies must be used on its own" in captured.err
+    assert captured.out == ""
 
 
 @pytest.mark.parametrize("extra", [[], ["--json"]])

@@ -158,11 +158,12 @@ If you find this useful, a star on the repository helps other people find it.
 
 | Option | Meaning | Default |
 | --- | --- | --- |
-| `--severity` | Integer severity from 1 to 5 | Required unless `--records` |
-| `--domains` | One or more harm domains | Required unless `--records` |
+| `--severity` | Integer severity from 1 to 5 | Required for a single record |
+| `--domains` | One or more harm domains | Required for a single record |
 | `--drivers` | Zero or more risk drivers | Empty list |
 | `--speech-act` | One of `refusal`, `clarification_question`, or `tool_or_action` | Unset |
 | `--policy` | Bundled policy name or YAML/JSON file path | `illustrative-v1` |
+| `--list-policies` | Use alone to list bundled policy names in alphabetical order, one per line, and exit | Off |
 | `--no-strict` | Disable strict policy-file validation | Validation on |
 | `--no-strict-input` | Disable strict risk-record validation | Validation on |
 | `--records` | Compile a JSON file of risk records, or read stdin with `-`, and print a JSON list | Unset |
