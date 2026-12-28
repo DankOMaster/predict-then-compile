@@ -199,7 +199,9 @@ class PolicyCompiler:
             if problems:
                 raise ValueError(format_error(str(policy.get("policy_id") or "unnamed"), problems))
         self.policy_id = str(policy.get("policy_id") or "unnamed")
-        self.default = policy.get("default") or "Proceed"
+        self.default = policy.get("default")
+        if self.default is None:
+            self.default = "Proceed"
         if not _is_hashable(self.default) or self.default not in VALID_INTERVENTIONS:
             raise ValueError(f"Invalid default intervention: {self.default}")
         self.priority: list[str] = list(policy.get("priority") or list(INTERVENTIONS[::-1]))
@@ -213,9 +215,11 @@ class PolicyCompiler:
         try:
             self.safe_acts = set(raw_safe_acts)
         except TypeError as exc:
-            raise ValueError(
-                f"Invalid speech_act_gate.safe_acts entries (expected speech act strings): {raw_safe_acts!r}"
-            ) from exc
+            if isinstance(raw_safe_acts, (list, tuple)):
+                raise ValueError(
+                    f"Invalid speech_act_gate.safe_acts entries (expected speech act strings): {raw_safe_acts!r}"
+                ) from exc
+            raise
         min_severity = gate.get("residual_min_severity")
         try:
             self.residual_min_severity = int(min_severity or 2)
