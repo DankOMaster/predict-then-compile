@@ -199,11 +199,12 @@ class PolicyCompiler:
             if problems:
                 raise ValueError(format_error(str(policy.get("policy_id") or "unnamed"), problems))
         self.policy_id = str(policy.get("policy_id") or "unnamed")
-        self.default = policy.get("default")
-        if self.default is None:
-            self.default = "Proceed"
-        if not _is_hashable(self.default) or self.default not in VALID_INTERVENTIONS:
-            raise ValueError(f"Invalid default intervention: {self.default}")
+        raw_default = policy.get("default")
+        if raw_default is None:
+            raw_default = "Proceed"
+        if not _is_hashable(raw_default) or raw_default not in VALID_INTERVENTIONS:
+            raise ValueError(f"Invalid default intervention: {raw_default}")
+        self.default: str = raw_default
         self.priority: list[str] = list(policy.get("priority") or list(INTERVENTIONS[::-1]))
         self.rules: list[dict[str, Any]] = list(policy.get("rules") or [])
         gate = policy.get("speech_act_gate") or {}
